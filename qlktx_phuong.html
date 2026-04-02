@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- saved from url=(0025)http://192.168.1.32:5001/ -->
+<html lang="vi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;unsafe-inline&#39; https://cdnjs.cloudflare.com; style-src &#39;self&#39; &#39;unsafe-inline&#39;;">
+    <title>Đăng nhập - Quản lý Ký túc xá</title>
+    <link rel="stylesheet" href="./qlktx_phuong_files/style.css">
+    <link rel="stylesheet" href="./qlktx_phuong_files/all.min.css">
+</head>
+<body>
+    <div class="container">
+        
+            
+        
+        
+        
+<div class="header">
+    <h2><i class="fas fa-building"></i> Hệ thống Quản lý Ký túc xá</h2>
+</div>
+
+<div style="max-width: 400px; margin: 0 auto;">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="">
+        <div class="form-group">
+            <label><i class="fas fa-user"></i> Tài khoản</label>
+            <input name="user" placeholder="Nhập tài khoản" required="" autofocus="">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-lock"></i> Mật khẩu</label>
+            <input type="password" name="pass" placeholder="Nhập mật khẩu" required="">
+        </div>
+        <button type="submit" style="width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 20px;">
+        <a href="http://192.168.1.32:5001/register" class="nav-btn">
+            <i class="fas fa-user-plus"></i> Đăng ký tài khoản
+        </a>
+    </p>
+</div>
+
+        
+        <div class="footer">
+            <p>© 2024 - Hệ thống Quản lý Ký túc xá</p>
+        </div>
+    </div>
+    
+    <script>
+        function confirmAction(message) {
+            return confirm(message);
+        }
+    </script>
+    
+
+</body></html>

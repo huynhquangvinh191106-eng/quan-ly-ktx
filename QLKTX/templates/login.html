@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">
+    <h2><i class="fas fa-building"></i> Hệ thống Quản lý Ký túc xá</h2>
+</div>
+
+<div style="max-width: 400px; margin: 0 auto;">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <div class="form-group">
+            <label><i class="fas fa-user"></i> Tài khoản</label>
+            <input name="user" placeholder="Nhập tài khoản" required autofocus>
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-lock"></i> Mật khẩu</label>
+            <input type="password" name="pass" placeholder="Nhập mật khẩu" required>
+        </div>
+        <button type="submit" style="width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('register') }}" class="nav-btn">
+            <i class="fas fa-user-plus"></i> Đăng ký tài khoản
+        </a>
+    </p>
+</div>
+{% endblock %}

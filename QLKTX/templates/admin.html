@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header">
+    <h2><i class="fas fa-tachometer-alt"></i> {{ title | e }}</h2>
+    <div>
+        <a href="{{ url_for('change_password') }}" class="nav-btn">
+            <i class="fas fa-key"></i> Đổi mật khẩu
+        </a>
+        <a href="{{ url_for('logout') }}" class="nav-btn danger">
+            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+    </div>
+</div>
+
+<div class="nav-menu">
+    <a href="{{ url_for('admin_page', page='dashboard') }}" class="nav-btn">
+        <i class="fas fa-home"></i> Trang chủ
+    </a>
+    <a href="{{ url_for('admin_page', page='phong') }}" class="nav-btn">
+        <i class="fas fa-building"></i> Quản lý Phòng
+    </a>
+    <a href="{{ url_for('admin_page', page='approve') }}" class="nav-btn danger">
+        <i class="fas fa-check-double"></i> Duyệt hồ sơ 
+        {% if so_ho_so_cho > 0 %}({{ so_ho_so_cho }}){% endif %}
+    </a>
+</div>
+
+{% if page == 'dashboard' %}
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.tong_phong }}</div>
+            <div class="stat-label">Tổng phòng</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.tong_sv }}</div>
+            <div class="stat-label">Sinh viên</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.hop_dong_active }}</div>
+            <div class="stat-label">Hợp đồng hoạt động</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-number">{{ "{:,.0f}".format(stats.tong_no).replace(",", ".") }} VNĐ</div>
+            <div class="stat-label">Nợ cộng</div>
+        </div>
+    </div>
+
+{% elif page == 'phong' %}
+    <h3><i class="fas fa-plus-circle"></i> Thêm Phòng Mới</h3>
+    <form action="{{ url_for('admin_page', page='phong_add') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Số phòng *</label>
+                <input name="so_phong" placeholder="VD: A101" required>
+            </div>
+            <div class="form-group">
+                <label>Loại phòng *</label>
+                <select name="loai" required>
+                    <option value="">-- Chọn loại --</option>
+                    <option value="2 người">2 người</option>
+                    <option value="4 người">4 người</option>
+                    <option value="6 người">6 người</option>
+                    <option value="8 người">8 người</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sức chứa *</label>
+                <input type="number" name="suc_chua" required min="1">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Giá tiền (VNĐ/tháng) *</label>
+                <input type="number" name="gia_tien" required min="0">
+            </div>
+            <div class="form-group">
+                <label>Trạng thái *</label>
+                <select name="trang_thai" required>
+                    <option value="Trống">Trống</option>
+                    <option value="Đã đủ">Đã đủ</option>
+                    <option value="Bảo trì">Bảo trì</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit"><i class="fas fa-save"></i> Thêm phòng</button>
+    </form>
+    
+    <h3><i class="fas fa-list"></i> Danh sách phòng</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Số phòng</th>
+                    <th>Loại</th>
+                    <th>Sức chứa</th>
+                    <th>Đã ở</th>
+                    <th>Hồ sơ chờ</th>
+                    <th>Trạng thái</th>
+                    <th>Giá tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in data %}
+                <tr>
+                    <td>{{ p.so_phong | e }}</td>
+                    <td>{{ p.loai | e }}</td>
+                    <td>{{ p.suc_chua }} người</td>
+                    <td>{{ p.so_nguoi_hien_tai }}/{{ p.suc_chua }}</td>
+                    <td>{{ p.so_ho_so_cho }}</td>
+                    <td><span class="badge badge-{{ 'active' if p.trang_thai == 'Trống' else 'inactive' }}">{{ p.trang_thai | e }}</span></td>
+                    <td>{{ "{:,.0f}".format(p.gia_tien).replace(",", ".") }} VNĐ</td>
+                    <td>
+                        <a href="{{ url_for('admin_page', page='phong_delete', id=p.id) }}" class="nav-btn small danger" onclick="return confirmAction('Xóa phòng này?')">
+                            <i class="fas fa-trash"></i> Xóa
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% elif page == 'approve' %}
+    <h3><i class="fas fa-clock"></i> Danh sách hồ sơ chờ duyệt</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Sinh viên</th>
+                    <th>MSSV</th>
+                    <th>Phòng đăng ký</th>
+                    <th>Sức chứa</th>
+                    <th>Hiện tại</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>#{{ reg.id }}</td>
+                    <td>{{ reg.ten_sinh_vien | e }}</td>
+                    <td>{{ reg.mssv | e }}</td>
+                    <td>{{ reg.so_phong | e }}</td>
+                    <td>{{ reg.suc_chua }}</td>
+                    <td>{{ reg.so_nguoi_hien_tai }}/{{ reg.suc_chua }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_page', page='approve_yes', id=reg.id) }}" class="nav-btn small success" onclick="return confirmAction('Duyệt hồ sơ này?')">
+                            <i class="fas fa-check"></i> Duyệt
+                        </a>
+                        <a href="{{ url_for('admin_page', page='approve_no', id=reg.id) }}" class="nav-btn small danger" onclick="return confirmAction('Từ chối hồ sơ?')">
+                            <i class="fas fa-times"></i> Từ chối
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
